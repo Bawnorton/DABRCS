@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRegisterChannelEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class DABRCS extends JavaPlugin implements Listener {
@@ -109,6 +110,14 @@ public final class DABRCS extends JavaPlugin implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         this.foliaLib.getScheduler().runAtEntityLater(player, () -> this.sendConfig(player), 20L, TimeUnit.MILLISECONDS);
+    }
+
+    @EventHandler
+    public void onPlayerRegisterChannel(PlayerRegisterChannelEvent event) {
+        // Messages sent before the client registers the channel are dropped, and slower clients
+        // can register it well after joining.
+        if (event.getChannel().equals(CONFIG_SYNC_CHANNEL))
+            this.sendConfig(event.getPlayer());
     }
 
     private void writeVarInt(ByteArrayDataOutput out, int value) {
